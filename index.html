@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskBoard – To-Do List</title>
+  <!-- Google Font (falls back to system fonts if offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========== HEADER + NAVIGATION ========== -->
+  <header class="site-header">
+    <a href="#top" class="logo">TaskBoard</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#tasks">My Tasks</a>
+      <a href="#add-task">Add Task</a>
+      <a href="#tips">Tips</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ========== HERO ========== -->
+    <section class="hero">
+      <h1>My To-Do List</h1>
+      <p>Plan your day, set a priority for each task and tick them off as you finish.</p>
+
+      <!-- Motivation line (a new one is picked at random each time the page opens) -->
+      <p id="daily-quote" class="quote">Start with one small task.</p>
+
+      <div class="stats" aria-live="polite">
+        <div><strong id="count-total">0</strong> total</div>
+        <div><strong id="count-done">0</strong> done</div>
+        <div><strong id="count-left">0</strong> left</div>
+      </div>
+
+      <!-- Progress bar (updated in script.js) -->
+      <div id="progress" class="progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-bar"></div>
+      </div>
+      <p id="progress-text" class="progress-text">0% complete</p>
+    </section>
+
+    <!-- ========== TASK LIST ========== -->
+    <section id="tasks" class="panel">
+      <div class="panel-head">
+        <h2>My tasks</h2>
+        <!-- Filter buttons -->
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="pending">Pending</button>
+          <button class="filter" data-filter="done">Done</button>
+        </div>
+      </div>
+
+      <ul id="task-list" class="task-list">
+        <!-- Tasks are created by script.js -->
+      </ul>
+      <p id="empty-msg" class="empty" hidden>Nothing here yet. Add a task below to get started.</p>
+      <button type="button" id="clear-btn" class="clear-btn">Clear completed</button>
+    </section>
+
+    <!-- ========== ADD TASK FORM ========== -->
+    <section id="add-task" class="panel">
+      <h2>Add a task</h2>
+      <form id="task-form" class="task-form">
+        <label for="task-input">Task</label>
+        <input type="text" id="task-input" placeholder="e.g. Finish HTML assignment" required maxlength="80">
+
+        <label for="priority-select">Priority</label>
+        <select id="priority-select">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+
+        <label for="category-select">Category</label>
+        <select id="category-select">
+          <option value="Study" selected>Study</option>
+          <option value="Personal">Personal</option>
+          <option value="Assignment">Assignment</option>
+        </select>
+
+        <label for="due-input">Deadline (optional)</label>
+        <input type="date" id="due-input">
+
+        <button type="submit" class="btn">Add task</button>
+      </form>
+    </section>
+
+    <!-- ========== TIPS ========== -->
+    <section id="tips" class="panel">
+      <h2>Tips for using TaskBoard</h2>
+      <ul class="tips">
+        <li>Give every task a priority so the most urgent ones stand out.</li>
+        <li>Add a deadline to see which tasks are overdue (shown in red).</li>
+        <li>Use the Pending filter to focus only on what is left to do.</li>
+        <li>Tick a task when done, then use Clear completed to tidy the list.</li>
+      </ul>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section id="about" class="panel">
+      <h2>About this project</h2>
+      <p>TaskBoard is our Essentials of Information Technology AAT-2 project, built with HTML5, CSS3 and basic JavaScript by a team of four first-semester students at B.M.S. College of Engineering.</p>
+      <p>Priority labels: <span class="badge high">High</span> <span class="badge medium">Medium</span> <span class="badge low">Low</span></p>
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <p>&copy; 2026 TaskBoard &middot; Dept. of CSBS, B.M.S. College of Engineering</p>
+    <p>
+      <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
+      <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
+      <a href="#top">Back to top</a>
+    </p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
