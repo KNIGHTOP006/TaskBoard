@@ -17,7 +17,7 @@
     <nav class="nav" aria-label="Main navigation">
       <a href="#tasks">My Tasks</a>
       <a href="#add-task">Add Task</a>
-      <a href="#tips">Tips</a>
+      <a href="#calendar">Calendar</a>
       <a href="#about">About</a>
     </nav>
   </header>
@@ -57,6 +57,27 @@
         </div>
       </div>
 
+      <div class="task-tools" aria-label="Task tools">
+        <label class="sr-only" for="task-search">Search tasks</label>
+        <input type="search" id="task-search" placeholder="Search tasks">
+
+        <label class="sr-only" for="category-filter">Filter by category</label>
+        <select id="category-filter">
+          <option value="all">All categories</option>
+          <option value="Study">Study</option>
+          <option value="Personal">Personal</option>
+          <option value="Assignment">Assignment</option>
+        </select>
+
+        <label class="sr-only" for="sort-select">Sort tasks</label>
+        <select id="sort-select">
+          <option value="newest">Newest first</option>
+          <option value="due">Deadline first</option>
+          <option value="priority">Priority</option>
+          <option value="alphabetical">A-Z</option>
+        </select>
+      </div>
+
       <ul id="task-list" class="task-list">
         <!-- Tasks are created by script.js -->
       </ul>
@@ -88,19 +109,26 @@
         <label for="due-input">Deadline (optional)</label>
         <input type="date" id="due-input">
 
+        <label for="notes-input">Notes (optional)</label>
+        <textarea id="notes-input" rows="3" maxlength="240" placeholder="Add a short note or reminder"></textarea>
+
         <button type="submit" class="btn">Add task</button>
       </form>
     </section>
 
-    <!-- ========== TIPS ========== -->
-    <section id="tips" class="panel">
-      <h2>Tips for using TaskBoard</h2>
-      <ul class="tips">
-        <li>Give every task a priority so the most urgent ones stand out.</li>
-        <li>Add a deadline to see which tasks are overdue (shown in red).</li>
-        <li>Use the Pending filter to focus only on what is left to do.</li>
-        <li>Tick a task when done, then use Clear completed to tidy the list.</li>
-      </ul>
+    <!-- ========== CALENDAR ========== -->
+    <section id="calendar" class="panel">
+      <div class="panel-head">
+        <h2>Deadline calendar</h2>
+        <div class="calendar-controls">
+          <button type="button" id="previous-month" aria-label="Previous month">&larr;</button>
+          <button type="button" id="next-month" aria-label="Next month">&rarr;</button>
+        </div>
+      </div>
+      <p id="calendar-month" class="calendar-month"></p>
+      <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div id="calendar-grid" class="calendar-grid" aria-label="Task deadline calendar"></div>
+      <p id="calendar-empty" class="empty">Tasks with deadlines appear on their due date.</p>
     </section>
 
     <!-- ========== ABOUT ========== -->
@@ -114,7 +142,7 @@
 
   <!-- ========== FOOTER ========== -->
   <footer class="site-footer">
-    <p>&copy; 2026 TaskBoard &middot; Dept. of CSBS, B.M.S. College of Engineering</p>
+    <p>&copy; 2026 TaskBoard</p>
     <p>
       <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
       <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>

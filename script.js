@@ -1,179 +1,171 @@
-// ===== Grab elements from the page =====
+// ===== TaskBoard: saved tasks, filters, editing and calendar =====
 const form = document.getElementById("task-form");
 const input = document.getElementById("task-input");
 const prioritySelect = document.getElementById("priority-select");
 const categorySelect = document.getElementById("category-select");
 const dueInput = document.getElementById("due-input");
+const notesInput = document.getElementById("notes-input");
 const list = document.getElementById("task-list");
 const emptyMsg = document.getElementById("empty-msg");
 const filterButtons = document.querySelectorAll(".filter");
+const searchInput = document.getElementById("task-search");
+const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-select");
+const calendarGrid = document.getElementById("calendar-grid");
+const calendarMonth = document.getElementById("calendar-month");
+const calendarEmpty = document.getElementById("calendar-empty");
 
+const storageKey = "taskboard-tasks-v2";
 let currentFilter = "all";
+let calendarDate = new Date();
+calendarDate.setDate(1);
+let tasks = loadTasks();
 
-// ===== Date helpers (dates are stored as "YYYY-MM-DD") =====
-function todayString() {
-  return new Date().toLocaleDateString("en-CA"); // gives YYYY-MM-DD
+function loadTasks() {
+  try { const saved = JSON.parse(localStorage.getItem(storageKey)); return Array.isArray(saved) ? saved : []; } catch (error) { return []; }
 }
-function offsetDate(days) {                       // today + N days
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toLocaleDateString("en-CA");
+function saveTasks() { try { localStorage.setItem(storageKey, JSON.stringify(tasks)); } catch (error) { /* storage unavailable */ } }
+function todayString() { return new Date().toLocaleDateString("en-CA"); }
+function prettyDate(dateStr) { return new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+function relativeDeadline(dateStr) {
+  if (!dateStr) return "";
+  const days = Math.round((new Date(dateStr + "T00:00:00") - new Date(todayString() + "T00:00:00")) / 86400000);
+  if (days === 0) return "Due today";
+  if (days === 1) return "Due tomorrow";
+  if (days < 0) return "Overdue";
+  return "Due in " + days + " days";
 }
-function prettyDate(dateStr) {
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN",
-    { day: "numeric", month: "short", year: "numeric" });
+function taskMatches(task) {
+  const term = searchInput.value.trim().toLowerCase();
+  const content = (task.text + " " + (task.notes || "") + " " + task.category).toLowerCase();
+  const statusMatch = currentFilter === "all" || (currentFilter === "done" && task.done) || (currentFilter === "pending" && !task.done);
+  return statusMatch && (categoryFilter.value === "all" || task.category === categoryFilter.value) && (!term || content.includes(term));
 }
-
-// ===== Build one task row and add it to the list =====
-function createTask(text, priority, category, dueDate, isDone) {
-  const label = priority.charAt(0).toUpperCase() + priority.slice(1);
-
+function sortedTasks() {
+  const priorityOrder = { high: 0, medium: 1, low: 2 };
+  return [...tasks].sort((a, b) => {
+    if (sortSelect.value === "due") return (a.dueDate || "9999-12-31").localeCompare(b.dueDate || "9999-12-31");
+    if (sortSelect.value === "priority") return priorityOrder[a.priority] - priorityOrder[b.priority];
+    if (sortSelect.value === "alphabetical") return a.text.localeCompare(b.text);
+    return b.createdAt - a.createdAt;
+  });
+}
+function createTaskElement(task) {
   const li = document.createElement("li");
   li.className = "task";
-  li.dataset.priority = priority;
-  li.dataset.due = dueDate || "";
-
-  // textContent is used so typed HTML is never executed
-  const checkLabel = document.createElement("label");
-  checkLabel.className = "check";
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.checked = !!isDone;
-
-  const main = document.createElement("div");
-  main.className = "task-main";
-  const span = document.createElement("span");
-  span.className = "task-text";
-  span.textContent = text;
-
-  const meta = document.createElement("span");
-  meta.className = "task-meta";
-  const tag = document.createElement("span");
-  tag.className = "tag";
-  tag.textContent = category;
-  meta.appendChild(tag);
-  if (dueDate) {
-    const due = document.createElement("span");
-    due.className = "due";
-    due.textContent = "Due " + prettyDate(dueDate);
-    meta.appendChild(due);
+  li.dataset.id = task.id;
+  li.dataset.priority = task.priority;
+  li.classList.toggle("completed", task.done);
+  li.classList.toggle("overdue", !task.done && task.dueDate && task.dueDate < todayString());
+  const checkLabel = document.createElement("label"); checkLabel.className = "check";
+  const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = task.done; checkbox.setAttribute("aria-label", "Mark " + task.text + " as complete");
+  const main = document.createElement("div"); main.className = "task-main";
+  const title = document.createElement("span"); title.className = "task-text"; title.textContent = task.text;
+  const meta = document.createElement("span"); meta.className = "task-meta";
+  const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = task.category; meta.appendChild(tag);
+  if (task.dueDate) {
+    const due = document.createElement("span"); due.className = "due"; due.textContent = "Due " + prettyDate(task.dueDate); meta.appendChild(due);
+    const reminder = document.createElement("span"); reminder.className = "reminder"; reminder.textContent = relativeDeadline(task.dueDate); meta.appendChild(reminder);
   }
-  main.append(span, meta);
+  main.append(title, meta);
+  if (task.notes) { const notes = document.createElement("small"); notes.className = "task-notes"; notes.textContent = task.notes; main.appendChild(notes); }
   checkLabel.append(checkbox, main);
-
-  const badge = document.createElement("span");
-  badge.className = "badge " + priority;
-  badge.textContent = label;
-
-  li.append(checkLabel, badge);
-
-  const del = document.createElement("button");
-  del.className = "delete";
-  del.setAttribute("aria-label", "Delete task");
-  del.innerHTML = "&times;";
-  li.appendChild(del);
-
-  list.appendChild(li);
+  const badge = document.createElement("span"); badge.className = "badge " + task.priority; badge.textContent = task.priority[0].toUpperCase() + task.priority.slice(1);
+  const edit = document.createElement("button"); edit.type = "button"; edit.className = "edit"; edit.dataset.action = "edit"; edit.textContent = "Edit"; edit.setAttribute("aria-label", "Edit " + task.text);
+  const del = document.createElement("button"); del.type = "button"; del.className = "delete"; del.dataset.action = "delete"; del.innerHTML = "&times;"; del.setAttribute("aria-label", "Delete " + task.text);
+  li.append(checkLabel, badge, edit, del);
+  return li;
 }
-
-// ===== Add a new task when the form is submitted =====
-form.addEventListener("submit", function (event) {
-  event.preventDefault();                 // stop page reload
-  const text = input.value.trim();
-  if (text === "") return;
-
-  createTask(text, prioritySelect.value, categorySelect.value, dueInput.value, false);
-
-  form.reset();
-  prioritySelect.value = "medium";
-  refresh();
-});
-
-// ===== Tick or delete (event delegation: one listener for all tasks) =====
-list.addEventListener("change", function (event) {
-  if (event.target.type === "checkbox") refresh();
-});
-
-list.addEventListener("click", function (event) {
-  if (event.target.classList.contains("delete")) {
-    event.target.closest(".task").remove();
-    refresh();
-  }
-});
-
-// ===== Filter buttons =====
-filterButtons.forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    filterButtons.forEach(function (b) { b.classList.remove("active"); });
-    btn.classList.add("active");
-    currentFilter = btn.dataset.filter;
-    refresh();
-  });
-});
-
-// ===== Update strike-through, overdue colour, filter visibility and counters =====
-function refresh() {
-  const tasks = list.querySelectorAll(".task");
-  const today = todayString();
-  let done = 0;
-  let visible = 0;
-
-  tasks.forEach(function (task) {
-    const isDone = task.querySelector("input").checked;
-    task.classList.toggle("completed", isDone);
-    // Overdue = has a deadline before today and is not finished
-    task.classList.toggle("overdue", !isDone && task.dataset.due !== "" && task.dataset.due < today);
-    if (isDone) done++;
-
-    const show =
-      currentFilter === "all" ||
-      (currentFilter === "done" && isDone) ||
-      (currentFilter === "pending" && !isDone);
-    task.hidden = !show;
-    if (show) visible++;
-  });
-
+function render() {
+  list.replaceChildren();
+  const visibleTasks = sortedTasks().filter(taskMatches);
+  visibleTasks.forEach(task => list.appendChild(createTaskElement(task)));
+  emptyMsg.hidden = visibleTasks.length > 0;
+  const done = tasks.filter(task => task.done).length;
   document.getElementById("count-total").textContent = tasks.length;
   document.getElementById("count-done").textContent = done;
   document.getElementById("count-left").textContent = tasks.length - done;
-  emptyMsg.hidden = visible > 0;
-
-  // Progress bar
   const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
   document.getElementById("progress-bar").style.width = percent + "%";
   document.getElementById("progress").setAttribute("aria-valuenow", percent);
   document.getElementById("progress-text").textContent = percent + "% complete";
+  renderCalendar();
 }
-
-// ===== Clear completed button =====
-document.getElementById("clear-btn").addEventListener("click", function () {
-  list.querySelectorAll(".task.completed").forEach(function (task) { task.remove(); });
-  refresh();
+function makeSelect(options, value) {
+  const select = document.createElement("select");
+  options.forEach(option => {
+    const element = document.createElement("option");
+    element.value = option.value; element.textContent = option.label; element.selected = option.value === value;
+    select.appendChild(element);
+  });
+  return select;
+}
+function editorField(labelText, control) {
+  const label = document.createElement("label");
+  label.textContent = labelText;
+  label.appendChild(control);
+  return label;
+}
+function showInlineEditor(task, taskRow) {
+  const editor = document.createElement("form");
+  editor.className = "task-editor";
+  const text = document.createElement("input"); text.type = "text"; text.value = task.text; text.maxLength = 80; text.required = true;
+  const priority = makeSelect([{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }], task.priority);
+  const category = makeSelect([{ value: "Study", label: "Study" }, { value: "Personal", label: "Personal" }, { value: "Assignment", label: "Assignment" }], task.category);
+  const dueDate = document.createElement("input"); dueDate.type = "date"; dueDate.value = task.dueDate;
+  const notes = document.createElement("textarea"); notes.rows = 2; notes.maxLength = 240; notes.value = task.notes || "";
+  const actions = document.createElement("div"); actions.className = "editor-actions";
+  const save = document.createElement("button"); save.type = "submit"; save.className = "btn"; save.textContent = "Save";
+  const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "clear-btn"; cancel.textContent = "Cancel";
+  actions.append(save, cancel);
+  editor.append(editorField("Task", text), editorField("Priority", priority), editorField("Category", category), editorField("Deadline", dueDate), editorField("Notes", notes), actions);
+  taskRow.replaceChildren(editor);
+  text.focus();
+  editor.addEventListener("submit", event => {
+    event.preventDefault();
+    task.text = text.value.trim();
+    if (!task.text) return;
+    task.priority = priority.value; task.category = category.value; task.dueDate = dueDate.value; task.notes = notes.value.trim();
+    saveTasks(); render();
+  });
+  cancel.addEventListener("click", render);
+}
+function renderCalendar() {
+  const year = calendarDate.getFullYear(); const month = calendarDate.getMonth();
+  calendarMonth.textContent = calendarDate.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  calendarGrid.replaceChildren();
+  const prefix = year + "-" + String(month + 1).padStart(2, "0");
+  calendarEmpty.hidden = tasks.some(task => task.dueDate && task.dueDate.startsWith(prefix));
+  for (let i = 0; i < new Date(year, month, 1).getDay(); i++) calendarGrid.appendChild(document.createElement("span"));
+  for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
+    const date = prefix + "-" + String(day).padStart(2, "0");
+    const cell = document.createElement("div"); cell.className = "calendar-day";
+    const number = document.createElement("strong"); number.textContent = day; cell.appendChild(number);
+    tasks.filter(task => task.dueDate === date).forEach(task => { const item = document.createElement("span"); item.className = "calendar-task " + task.priority; item.textContent = task.text; cell.appendChild(item); });
+    calendarGrid.appendChild(cell);
+  }
+}
+form.addEventListener("submit", event => {
+  event.preventDefault(); const text = input.value.trim(); if (!text) return;
+  tasks.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), text, priority: prioritySelect.value, category: categorySelect.value, dueDate: dueInput.value, notes: notesInput.value.trim(), done: false, createdAt: Date.now() });
+  saveTasks(); form.reset(); prioritySelect.value = "medium"; render(); input.focus();
 });
-
-// ===== Motivation line: a random one every time the page opens =====
-const quotes = [
-  "Start with one small task.",
-  "Done is better than perfect.",
-  "Small steps every day add up.",
-  "Focus on the next tick, not the whole list.",
-  "Plan today, relax tomorrow.",
-  "Finish the hard task first.",
-  "Progress counts, even if it is slow.",
-  "A short list you finish beats a long list you ignore.",
-  "Do it now, thank yourself later.",
-  "One task at a time is still moving forward.",
-  "Break big tasks into small ones.",
-  "You do not need to feel ready to begin."
-];
-let pick = Math.floor(Math.random() * quotes.length);
-try {
-  // remember the last one shown so the same line is not repeated back-to-back
-  const last = Number(localStorage.getItem("lastQuote"));
-  if (pick === last) pick = (pick + 1) % quotes.length;
-  localStorage.setItem("lastQuote", pick);
-} catch (e) { /* storage blocked: random pick is still fine */ }
-document.getElementById("daily-quote").textContent = quotes[pick];
-
-
-refresh(); // run once on page load
+list.addEventListener("change", event => {
+  if (event.target.type !== "checkbox") return;
+  const task = tasks.find(item => item.id === event.target.closest(".task").dataset.id);
+  if (task) { task.done = event.target.checked; saveTasks(); render(); }
+});
+list.addEventListener("click", event => {
+  const action = event.target.dataset.action; if (!action) return;
+  const id = event.target.closest(".task").dataset.id; const task = tasks.find(item => item.id === id);
+  if (action === "edit" && task) showInlineEditor(task, event.target.closest(".task"));
+  if (action === "delete") { tasks = tasks.filter(item => item.id !== id); saveTasks(); render(); }
+});
+filterButtons.forEach(btn => btn.addEventListener("click", () => { filterButtons.forEach(button => button.classList.remove("active")); btn.classList.add("active"); currentFilter = btn.dataset.filter; render(); }));
+searchInput.addEventListener("input", render); categoryFilter.addEventListener("change", render); sortSelect.addEventListener("change", render);
+document.getElementById("clear-btn").addEventListener("click", () => { tasks = tasks.filter(task => !task.done); saveTasks(); render(); });
+document.getElementById("previous-month").addEventListener("click", () => { calendarDate.setMonth(calendarDate.getMonth() - 1); renderCalendar(); });
+document.getElementById("next-month").addEventListener("click", () => { calendarDate.setMonth(calendarDate.getMonth() + 1); renderCalendar(); });
+const quotes = ["Start with one small task.", "Done is better than perfect.", "Small steps every day add up.", "Focus on the next tick, not the whole list.", "Plan today, relax tomorrow.", "Finish the hard task first."];
+document.getElementById("daily-quote").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+render();
