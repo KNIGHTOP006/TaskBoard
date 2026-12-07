@@ -164,6 +164,11 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 40px; }
   border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink);
 }
 .edit:hover { border-color: var(--accent); color: var(--accent); }
+.calendar-add {
+  font: inherit; font-size: .78rem; cursor: pointer; padding: 4px 8px;
+  border: 1px solid #34a853; border-radius: 6px; background: #f3fbf5; color: #18713a;
+}
+.calendar-add:hover { background: #dff3e5; }
 .task-editor { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .task-editor label { display: grid; gap: 3px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .task-editor input, .task-editor select, .task-editor textarea {

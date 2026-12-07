@@ -35,6 +35,14 @@ function relativeDeadline(dateStr) {
   if (days < 0) return "Overdue";
   return "Due in " + days + " days";
 }
+function googleCalendarUrl(task) {
+  const start = task.dueDate.replaceAll("-", "");
+  const endDate = new Date(task.dueDate + "T00:00:00");
+  endDate.setDate(endDate.getDate() + 1);
+  const end = endDate.toLocaleDateString("en-CA").replaceAll("-", "");
+  const details = [task.notes, "Category: " + task.category, "Priority: " + task.priority].filter(Boolean).join("\n");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(task.text) + "&dates=" + start + "/" + end + "&details=" + encodeURIComponent(details);
+}
 function taskMatches(task) {
   const term = searchInput.value.trim().toLowerCase();
   const content = (task.text + " " + (task.notes || "") + " " + task.category).toLowerCase();
@@ -72,8 +80,11 @@ function createTaskElement(task) {
   checkLabel.append(checkbox, main);
   const badge = document.createElement("span"); badge.className = "badge " + task.priority; badge.textContent = task.priority[0].toUpperCase() + task.priority.slice(1);
   const edit = document.createElement("button"); edit.type = "button"; edit.className = "edit"; edit.dataset.action = "edit"; edit.textContent = "Edit"; edit.setAttribute("aria-label", "Edit " + task.text);
+  const calendar = document.createElement("button"); calendar.type = "button"; calendar.className = "calendar-add"; calendar.dataset.action = "calendar"; calendar.textContent = "Add to Calendar"; calendar.setAttribute("aria-label", "Add " + task.text + " to Google Calendar");
   const del = document.createElement("button"); del.type = "button"; del.className = "delete"; del.dataset.action = "delete"; del.innerHTML = "&times;"; del.setAttribute("aria-label", "Delete " + task.text);
-  li.append(checkLabel, badge, edit, del);
+  li.append(checkLabel, badge, edit);
+  if (task.dueDate) li.appendChild(calendar);
+  li.appendChild(del);
   return li;
 }
 function render() {
@@ -159,6 +170,7 @@ list.addEventListener("click", event => {
   const action = event.target.dataset.action; if (!action) return;
   const id = event.target.closest(".task").dataset.id; const task = tasks.find(item => item.id === id);
   if (action === "edit" && task) showInlineEditor(task, event.target.closest(".task"));
+  if (action === "calendar" && task && task.dueDate) window.open(googleCalendarUrl(task), "_blank", "noopener");
   if (action === "delete") { tasks = tasks.filter(item => item.id !== id); saveTasks(); render(); }
 });
 filterButtons.forEach(btn => btn.addEventListener("click", () => { filterButtons.forEach(button => button.classList.remove("active")); btn.classList.add("active"); currentFilter = btn.dataset.filter; render(); }));
