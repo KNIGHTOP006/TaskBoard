@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes – TaskBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header and navigation (same on every page) -->
+  <header class="site-header">
+    <a href="index.html" class="logo">TaskBoard</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="focus.html">Focus</a>
+      <a href="notes.html" class="active">Notes</a>
+      <a href="about.html">About</a>
+    </nav>
+    <button type="button" id="theme-toggle" class="theme-btn">Dark</button>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <div>
+        <h1>Sticky notes</h1>
+        <p class="quote">Drag a note by its top bar to place it anywhere on the board.</p>
+      </div>
+      <p class="muted"><strong id="note-count">0</strong> notes</p>
+    </section>
+
+    <!-- Toolbar: choose a colour, add a note, or clear the board -->
+    <div class="note-toolbar">
+      <span class="muted">Colour:</span>
+      <button type="button" class="swatch yellow" data-color="yellow" aria-label="Yellow" aria-pressed="true"></button>
+      <button type="button" class="swatch pink" data-color="pink" aria-label="Pink" aria-pressed="false"></button>
+      <button type="button" class="swatch blue" data-color="blue" aria-label="Blue" aria-pressed="false"></button>
+      <button type="button" class="swatch green" data-color="green" aria-label="Green" aria-pressed="false"></button>
+      <button type="button" id="add-note" class="btn">+ Add note</button>
+      <button type="button" id="clear-notes" class="clear-btn">Clear all</button>
+    </div>
+
+    <!-- The board: notes are placed on it with absolute positions -->
+    <div class="board-wrap">
+      <div id="note-board" class="note-board" aria-label="Sticky note board"></div>
+      <p id="board-hint" class="board-hint">Your board is empty. Pick a colour and press Add note.</p>
+    </div>
+  </main>
+  <!-- Footer (same on every page) -->
+  <footer class="site-footer">
+    &copy; 2026 TaskBoard &middot;
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
+    <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
+  </footer>
+  <script src="common.js"></script>
+  <script src="notes.js"></script>
+</body>
+</html>
