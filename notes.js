@@ -6,6 +6,7 @@ let notes = loadNotes();
 let chosenColor = "yellow";
 let topZ = notes.reduce((max, n) => Math.max(max, n.z || 1), 1);   // highest stacking order so far
 let drag = null;
+let boardWidth = 0;
 
 function loadNotes() {
   try { const saved = JSON.parse(localStorage.getItem(noteKey)); return Array.isArray(saved) ? saved : []; } catch (error) { return []; }
@@ -46,6 +47,7 @@ function render() {
   notes.forEach(note => board.appendChild(createNoteElement(note)));
   document.getElementById("note-count").textContent = notes.length;
   document.getElementById("board-hint").hidden = notes.length > 0;
+  boardWidth = board.clientWidth;
 }
 
 // ----- Add, colour, delete, clear -----
@@ -104,5 +106,10 @@ function endDrag() {
 }
 board.addEventListener("pointerup", endDrag);
 board.addEventListener("pointercancel", endDrag);
-window.addEventListener("resize", () => { render(); saveNotes(); });
+window.addEventListener("resize", () => {
+  // Opening a phone keyboard changes viewport height and fires resize.
+  // Do not redraw then, because rebuilding the textarea removes its focus.
+  if (board.clientWidth === boardWidth) return;
+  render(); saveNotes();
+});
 render();
