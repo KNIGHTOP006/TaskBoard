@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar – TaskBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header and navigation (same on every page) -->
+  <header class="site-header">
+    <a href="index.html" class="logo">TaskBoard</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="calendar.html" class="active">Calendar</a>
+      <a href="focus.html">Focus</a>
+      <a href="about.html">About</a>
+    </nav>
+    <button type="button" id="theme-toggle" class="theme-btn">Dark</button>
+  </header>
+
+  <main class="page">
+    <section class="page-head"><h1>Calendar</h1></section>
+    <div class="split calendar-split">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 id="calendar-month">Month</h2>
+          <div class="calendar-controls">
+            <button type="button" id="previous-month" aria-label="Previous month">&larr;</button>
+            <button type="button" id="today-btn">Today</button>
+            <button type="button" id="next-month" aria-label="Next month">&rarr;</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </section>
+      <section class="panel">
+        <h2 id="day-title">Selected day</h2>
+        <ul id="day-list" class="mini-list"></ul>
+        <p id="day-empty" class="empty">No tasks due on this day.</p>
+        <a class="btn" href="tasks.html">+ Add a task</a>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer (same on every page) -->
+  <footer class="site-footer">
+    &copy; 2026 TaskBoard &middot;
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
+    <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
+  </footer>
+  <script src="common.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>

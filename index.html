@@ -3,152 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TaskBoard – To-Do List</title>
-  <!-- Google Font (falls back to system fonts if offline) -->
+  <title>Dashboard – TaskBoard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- ========== HEADER + NAVIGATION ========== -->
+  <!-- Header and navigation (same on every page) -->
   <header class="site-header">
-    <a href="#top" class="logo">TaskBoard</a>
+    <a href="index.html" class="logo">TaskBoard</a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="#tasks">My Tasks</a>
-      <a href="#add-task">Add Task</a>
-      <a href="#calendar">Calendar</a>
-      <a href="#about">About</a>
+      <a href="index.html" class="active">Dashboard</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="focus.html">Focus</a>
+      <a href="about.html">About</a>
     </nav>
+    <button type="button" id="theme-toggle" class="theme-btn">Dark</button>
   </header>
 
-  <main id="top">
-
-    <!-- ========== HERO ========== -->
-    <section class="hero">
-      <h1>My To-Do List</h1>
-      <p>Plan your day, set a priority for each task and tick them off as you finish.</p>
-
-      <!-- Motivation line (a new one is picked at random each time the page opens) -->
-      <p id="daily-quote" class="quote">Start with one small task.</p>
-
-      <div class="stats" aria-live="polite">
-        <div><strong id="count-total">0</strong> total</div>
-        <div><strong id="count-done">0</strong> done</div>
-        <div><strong id="count-left">0</strong> left</div>
+  <main class="page">
+    <section class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p id="daily-quote" class="quote"></p>
       </div>
-
-      <!-- Progress bar (updated in script.js) -->
-      <div id="progress" class="progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div id="progress-bar"></div>
-      </div>
-      <p id="progress-text" class="progress-text">0% complete</p>
+      <a class="btn" href="tasks.html">+ Add a task</a>
     </section>
 
-    <!-- ========== TASK LIST ========== -->
-    <section id="tasks" class="panel">
-      <div class="panel-head">
-        <h2>My tasks</h2>
-        <!-- Filter buttons -->
-        <div class="filters" role="group" aria-label="Filter tasks">
-          <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="pending">Pending</button>
-          <button class="filter" data-filter="done">Done</button>
-        </div>
+    <section class="stat-grid" aria-label="Task summary">
+      <div class="stat"><strong id="count-total">0</strong> Total</div>
+      <div class="stat"><strong id="count-done">0</strong> Done</div>
+      <div class="stat"><strong id="count-left">0</strong> Left</div>
+      <div class="stat overdue-stat"><strong id="count-overdue">0</strong> Overdue</div>
+    </section>
+
+    <div class="dash-grid dash-3">
+      <section class="panel">
+        <h2>Progress</h2>
+        <div id="progress" class="progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-bar"></div></div>
+        <p id="progress-text" class="muted">0% complete</p>
+        <h3>By priority</h3>
+        <div id="priority-bars"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Due soon</h2>
+        <ul id="due-list" class="mini-list"></ul>
+        <p id="due-empty" class="empty">No upcoming deadlines.</p>
+        <button type="button" id="sample-btn" class="clear-btn" hidden>Add sample tasks</button>
+      </section>
+
+      <div class="stack">
+      <section class="panel">
+        <h2>By category</h2>
+        <div id="category-bars"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Focus today</h2>
+        <p><strong id="focus-count" class="big">0</strong> focus sessions completed</p>
+        <p class="muted">Use the 25-minute timer to work on one task at a time.</p>
+        <a class="btn" href="focus.html">Start a session</a>
+      </section>
       </div>
-
-      <div class="task-tools" aria-label="Task tools">
-        <label class="sr-only" for="task-search">Search tasks</label>
-        <input type="search" id="task-search" placeholder="Search tasks">
-
-        <label class="sr-only" for="category-filter">Filter by category</label>
-        <select id="category-filter">
-          <option value="all">All categories</option>
-          <option value="Study">Study</option>
-          <option value="Personal">Personal</option>
-          <option value="Assignment">Assignment</option>
-        </select>
-
-        <label class="sr-only" for="sort-select">Sort tasks</label>
-        <select id="sort-select">
-          <option value="newest">Newest first</option>
-          <option value="due">Deadline first</option>
-          <option value="priority">Priority</option>
-          <option value="alphabetical">A-Z</option>
-        </select>
-      </div>
-
-      <ul id="task-list" class="task-list">
-        <!-- Tasks are created by script.js -->
-      </ul>
-      <p id="empty-msg" class="empty" hidden>Nothing here yet. Add a task below to get started.</p>
-      <button type="button" id="clear-btn" class="clear-btn">Clear completed</button>
-    </section>
-
-    <!-- ========== ADD TASK FORM ========== -->
-    <section id="add-task" class="panel">
-      <h2>Add a task</h2>
-      <form id="task-form" class="task-form">
-        <label for="task-input">Task</label>
-        <input type="text" id="task-input" placeholder="e.g. Finish HTML assignment" required maxlength="80">
-
-        <label for="priority-select">Priority</label>
-        <select id="priority-select">
-          <option value="high">High</option>
-          <option value="medium" selected>Medium</option>
-          <option value="low">Low</option>
-        </select>
-
-        <label for="category-select">Category</label>
-        <select id="category-select">
-          <option value="Study" selected>Study</option>
-          <option value="Personal">Personal</option>
-          <option value="Assignment">Assignment</option>
-        </select>
-
-        <label for="due-input">Deadline (optional)</label>
-        <input type="date" id="due-input">
-
-        <label for="notes-input">Notes (optional)</label>
-        <textarea id="notes-input" rows="3" maxlength="240" placeholder="Add a short note or reminder"></textarea>
-
-        <button type="submit" class="btn">Add task</button>
-      </form>
-    </section>
-
-    <!-- ========== CALENDAR ========== -->
-    <section id="calendar" class="panel">
-      <div class="panel-head">
-        <h2>Deadline calendar</h2>
-        <div class="calendar-controls">
-          <button type="button" id="previous-month" aria-label="Previous month">&larr;</button>
-          <button type="button" id="next-month" aria-label="Next month">&rarr;</button>
-        </div>
-      </div>
-      <p id="calendar-month" class="calendar-month"></p>
-      <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-      <div id="calendar-grid" class="calendar-grid" aria-label="Task deadline calendar"></div>
-      <p id="calendar-empty" class="empty">Tasks with deadlines appear on their due date.</p>
-    </section>
-
-    <!-- ========== ABOUT ========== -->
-    <section id="about" class="panel">
-      <h2>About this project</h2>
-      <p>TaskBoard is our Essentials of Information Technology AAT-2 project, built with HTML5, CSS3 and basic JavaScript by a team of four first-semester students at B.M.S. College of Engineering.</p>
-      <p>Priority labels: <span class="badge high">High</span> <span class="badge medium">Medium</span> <span class="badge low">Low</span></p>
-    </section>
-
+    </div>
   </main>
 
-  <!-- ========== FOOTER ========== -->
+  <!-- Footer (same on every page) -->
   <footer class="site-footer">
-    <p>&copy; 2026 TaskBoard</p>
-    <p>
-      <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
-      <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
-      <a href="#top">Back to top</a>
-    </p>
+    &copy; 2026 TaskBoard &middot;
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
+    <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
   </footer>
-  <script src="script.js"></script>
+  <script src="common.js"></script>
+  <script src="dashboard.js"></script>
 </body>
 </html>

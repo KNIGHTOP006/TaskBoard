@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus – TaskBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header and navigation (same on every page) -->
+  <header class="site-header">
+    <a href="index.html" class="logo">TaskBoard</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="focus.html" class="active">Focus</a>
+      <a href="about.html">About</a>
+    </nav>
+    <button type="button" id="theme-toggle" class="theme-btn">Dark</button>
+  </header>
+
+  <main class="page">
+    <section class="page-head"><h1>Focus timer</h1></section>
+    <section class="panel focus-panel">
+      <div class="modes" role="group" aria-label="Timer mode">
+        <button type="button" class="mode-btn active" data-mode="focus">Focus 25</button>
+        <button type="button" class="mode-btn" data-mode="short">Short break 5</button>
+        <button type="button" class="mode-btn" data-mode="long">Long break 15</button>
+      </div>
+      <p id="timer-display" class="timer" aria-live="off">25:00</p>
+      <p id="timer-message" class="muted center">Pick a task and press Start.</p>
+      <div class="timer-actions">
+        <button type="button" id="start-btn" class="btn">Start</button>
+        <button type="button" id="reset-btn" class="clear-btn">Reset</button>
+      </div>
+      <div class="focus-task">
+        <label for="focus-task">Working on</label>
+        <select id="focus-task"></select>
+        <button type="button" id="done-btn" class="clear-btn">Mark task done</button>
+      </div>
+      <p class="center">Sessions completed today: <strong id="session-count">0</strong></p>
+    </section>
+  </main>
+
+  <!-- Footer (same on every page) -->
+  <footer class="site-footer">
+    &copy; 2026 TaskBoard &middot;
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
+    <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
+  </footer>
+  <script src="common.js"></script>
+  <script src="focus.js"></script>
+</body>
+</html>

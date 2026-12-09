@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks – TaskBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header and navigation (same on every page) -->
+  <header class="site-header">
+    <a href="index.html" class="logo">TaskBoard</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="tasks.html" class="active">Tasks</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="focus.html">Focus</a>
+      <a href="about.html">About</a>
+    </nav>
+    <button type="button" id="theme-toggle" class="theme-btn">Dark</button>
+  </header>
+
+  <main class="page">
+    <section class="page-head"><h1>Tasks</h1></section>
+
+    <div class="split">
+      <!-- Add task form -->
+      <section class="panel">
+        <h2>Add a task</h2>
+        <form id="task-form" class="task-form">
+          <label for="task-input">Task</label>
+          <input type="text" id="task-input" placeholder="e.g. Finish HTML assignment" required maxlength="80">
+          <label for="priority-select">Priority</label>
+          <select id="priority-select">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <label for="category-select">Category</label>
+          <select id="category-select">
+            <option value="Study" selected>Study</option>
+            <option value="Personal">Personal</option>
+            <option value="Assignment">Assignment</option>
+          </select>
+          <label for="due-input">Deadline (optional)</label>
+          <input type="date" id="due-input">
+          <label for="notes-input">Notes (optional)</label>
+          <textarea id="notes-input" rows="2" maxlength="240" placeholder="Add a short note"></textarea>
+          <button type="submit" class="btn">Add task</button>
+        </form>
+      </section>
+
+      <!-- Task list -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>My tasks</h2>
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button class="filter active" data-filter="all">All</button>
+            <button class="filter" data-filter="pending">Pending</button>
+            <button class="filter" data-filter="done">Done</button>
+          </div>
+        </div>
+        <div class="task-tools">
+          <label class="sr-only" for="task-search">Search tasks</label>
+          <input type="search" id="task-search" placeholder="Search tasks">
+          <label class="sr-only" for="category-filter">Filter by category</label>
+          <select id="category-filter">
+            <option value="all">All categories</option>
+            <option value="Study">Study</option>
+            <option value="Personal">Personal</option>
+            <option value="Assignment">Assignment</option>
+          </select>
+          <label class="sr-only" for="sort-select">Sort tasks</label>
+          <select id="sort-select">
+            <option value="newest">Newest first</option>
+            <option value="due">Deadline first</option>
+            <option value="priority">Priority</option>
+            <option value="alphabetical">A-Z</option>
+          </select>
+        </div>
+        <ul id="task-list" class="task-list scroll"></ul>
+        <p id="empty-msg" class="empty" hidden>No tasks to show. Add one using the form.</p>
+        <button type="button" id="clear-btn" class="clear-btn">Clear completed</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer (same on every page) -->
+  <footer class="site-footer">
+    &copy; 2026 TaskBoard &middot;
+    <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN HTML</a>
+    <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS</a>
+  </footer>
+  <script src="common.js"></script>
+  <script src="tasks.js"></script>
+</body>
+</html>
