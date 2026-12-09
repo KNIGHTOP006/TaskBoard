@@ -155,7 +155,7 @@ textarea { resize: vertical; }
 .grip { flex: 1; user-select: none; }
 .note.dragging { box-shadow: 0 14px 28px rgba(0, 0, 0, .35); }
 .note.dragging .note-top { cursor: grabbing; }
-.note-text { flex: 1; width: 100%; padding: 8px; border: none; border-radius: 0; background: transparent; color: #14213d; font: inherit; font-size: .95rem; resize: none; }
+.note-text { flex: 1; width: 100%; padding: 8px; border: none; border-radius: 0; background: transparent; color: #14213d; font: inherit; font-size: .95rem; resize: none; touch-action: manipulation; }
 .note-text:focus-visible { outline: none; background: rgba(255, 255, 255, .4); }
 .note-color, .note-delete { width: 20px; height: 20px; border: none; border-radius: 50%; background: rgba(0, 0, 0, .13); color: #14213d; font: inherit; line-height: 1; cursor: pointer; }
 .note-color:hover, .note-delete:hover { background: rgba(0, 0, 0, .28); }

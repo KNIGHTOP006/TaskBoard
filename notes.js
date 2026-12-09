@@ -33,6 +33,8 @@ function createNoteElement(note) {
   top.append(el("span", "grip", "Drag"), colorBtn, del);
   const text = el("textarea", "note-text");
   text.value = note.text; text.maxLength = 200; text.placeholder = "Write a note..."; text.setAttribute("aria-label", "Note text");
+  // Keep taps inside the text area for the mobile keyboard, not note dragging.
+  text.addEventListener("pointerdown", event => event.stopPropagation());
   div.append(top, text);
   place(div, note);
   return div;
@@ -78,6 +80,7 @@ board.addEventListener("input", event => {            // save text while typing
 
 // ----- Dragging (pointer events work with mouse, pen and touch) -----
 board.addEventListener("pointerdown", event => {
+  if (event.target.closest("textarea, input, select, button")) return;
   const noteEl = event.target.closest(".note"); if (!noteEl) return;
   const note = notes.find(n => n.id === noteEl.dataset.id);
   note.z = ++topZ; noteEl.style.zIndex = note.z;      // bring to the front
